@@ -75,8 +75,8 @@ export class SampleOrderService {
     if (!sealNumber) {
       throw new Error('El número de precinto inviolable es obligatorio para la cadena de custodia');
     }
-    if (!operatorSignature || !clientSignature) {
-      throw new Error('Se requiere la doble firma ePOD (Muestreador y Responsable de Planta)');
+    if (!operatorSignature) {
+      throw new Error('Se requiere la firma del muestreador para la cadena de custodia');
     }
 
     const samplingTimestamp = new Date().toISOString();
@@ -101,11 +101,18 @@ export class SampleOrderService {
         timestamp: samplingTimestamp,
         signatureData: operatorSignature
       },
-      clientSignature: {
-        signedBy: order.clientName,
-        timestamp: samplingTimestamp,
-        signatureData: clientSignature
-      }
+      clientSignature: clientSignature
+        ? {
+            signedBy: order.clientName,
+            timestamp: samplingTimestamp,
+            signatureData: clientSignature
+          }
+        : {
+            signedBy: 'Muestreo remoto sin testigo presencial',
+            timestamp: samplingTimestamp,
+            signatureData: null,
+            status: 'REMOTE_SAMPLE_NO_WITNESS'
+          }
     };
 
     // Sello Criptográfico Inmutable SHA-256
